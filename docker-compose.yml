@@ -1,0 +1,21 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: dikorsaos-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: dikorsaos_db
+      MARIADB_USER: dikorsaos_user
+      MARIADB_PASSWORD: A.12345
+      MARIADB_ROOT_PASSWORD: A.12345b
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-storage-engine=InnoDB
+
+volumes:
+  mariadb_data:
