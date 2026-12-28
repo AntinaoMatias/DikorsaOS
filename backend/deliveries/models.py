@@ -1,7 +1,3 @@
-from django.db import models
-
-# Create your models here.
-
 import uuid
 from django.conf import settings
 from django.db import models
@@ -15,12 +11,14 @@ class DeliveryItem(models.Model):
 
     class Origin(models.TextChoices):
         ETIQUETA = "etiqueta", "Etiqueta"
+        ETIQUETA_ENTREGA = "etiqueta_entrega", "Etiqueta de entrega"
         MANUAL = "manual", "Manual"
         BUSQUEDA = "busqueda", "Búsqueda"
         DEVLINE = "devline", "Devline"
 
     id = models.CharField(max_length=64, primary_key=True, default=uuid.uuid4, editable=False)
     codigo = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    codigo_normalizado = models.CharField(max_length=80, blank=True, default="", db_index=True)
     product = models.ForeignKey(
         "inventory.Product",
         on_delete=models.SET_NULL,
@@ -28,6 +26,8 @@ class DeliveryItem(models.Model):
         blank=True,
         related_name="deliveries",
     )
+    # Mostrado en negrita arriba de la tarjeta Kanban y al copiar para WhatsApp
+    modelo = models.CharField(max_length=150, blank=True, default="")
     descripcion = models.CharField(max_length=255)
     proveedor = models.CharField(max_length=150, blank=True, default="")
     notas = models.TextField(blank=True, default="")
@@ -78,7 +78,12 @@ class DeliveryItem(models.Model):
         indexes = [
             models.Index(fields=["status", "-updated_at"]),
             models.Index(fields=["is_deleted", "status"]),
+            models.Index(fields=["codigo_normalizado"]),
         ]
+
+    def save(self, *args, **kwargs):
+        self.codigo_normalizado = (self.codigo or "").replace("-", "").strip().upper()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.descripcion} ({self.codigo}) - {self.status}"
