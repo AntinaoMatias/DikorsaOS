@@ -1,10 +1,7 @@
-from django.db import models
-
-# Create your models here.
-
 import uuid
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class AuditLog(models.Model):
@@ -16,7 +13,8 @@ class AuditLog(models.Model):
         ROLLBACK = "ROLLBACK", "Reversión"
 
     id = models.CharField(max_length=80, primary_key=True, default=uuid.uuid4, editable=False)
-    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
+    # default=timezone.now (en vez de auto_now_add) para preservar fechas reales al importar desde D1
+    timestamp = models.DateTimeField(default=timezone.now, db_index=True)
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -32,6 +30,7 @@ class AuditLog(models.Model):
     entity_name = models.CharField(max_length=150)
     entity_id = models.CharField(max_length=120, blank=True, default="", db_index=True)
 
+    # Campos opcionales para cumplir minimización de datos (Ley 21.719)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     device_info = models.CharField(max_length=60, blank=True, default="")
     location = models.CharField(max_length=120, blank=True, default="")
